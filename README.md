@@ -1,27 +1,40 @@
 # Deciding global exponential stability and input-to-state stability on the real line
 
-Lean 4 companion to Jun Liu’s paper. The [theorem guide](THEOREMS.md)
-maps the paper to Lean statements and explains the proofs that take a
-different route.
+Lean 4 formalization of Jun Liu’s paper
+[Hexagon 2612.07905v1](https://hexagonmath.org/abs/2612.07905) (December 2026).
+The public record may be unavailable during review.
 
-For a scalar drift `f`, the estimate `E(K,c)` requires global forward
-existence and the bound $|x(t)| \le K e^{-ct}|x(0)|$. For the forced
-equation $\dot x=f(x)+u$, the input is measurable and essentially
-bounded on the nonnegative half-line.
+The [theorem guide](THEOREMS.md) maps the paper’s results to Lean statements
+and explains where the proofs differ. The paper cites
+[revision `fea79c1`](https://github.com/j49liu/deciding-ges-iss-on-the-real-line/tree/fea79c1c98982fb87045b1710254c336fe715753).
 
-| Question | Class | Lean theorem |
-|---|---|---|
-| Does the specified estimate hold at rate one? | Π⁰₁ | [`verify_complete`](Rates/ClassifyRate.lean) |
-| Does some global exponential estimate hold? | Σ⁰₂ | [`ges_complete`](Rates/ClassifyRate.lean) |
-| Does an ISS gain exist? | Π⁰₃ | [`iss_complete`](Rates/ClassifyForcing.lean) |
-| Does a linear ISS gain exist? | Σ⁰₂ | [`linear_complete`](Rates/ClassifyForcing.lean) |
-| Does a computable ISS gain exist? | Σ⁰₃ | [`computable_gain_complete`](Rates/ClassifyGains.lean) |
+## Main results
 
-The first question fixes a rational $K\ge 1$. In the last three rows,
-hardness persists with $E(K,1)$ promised for any fixed rational $K>1$.
-The linear-gain question also supplies a quadratic gain and transient.
-The computable-gain question promises ISS. All five reductions use a
-fixed formula with one integer parameter in each row.
+For $\dot x=f(x)$, write $E(K,c)$ if every solution exists for all $t\ge 0$
+and satisfies $|x(t)|\le K e^{-ct}|x(0)|$. Global exponential stability
+(GES) means that some $K\ge 1$ and $c>0$ give this estimate.
+
+Suppose $E(K,1)$ holds. Can we decide whether $\dot x=f(x)+u$ is
+input-to-state stable (ISS) for measurable, essentially bounded inputs?
+For $K=1$, the answer is always yes, with gain $\gamma(s)=s$.
+For every fixed rational $K>1$, no algorithm can always decide ISS.
+
+The input is a finite integer polynomial in $x$, $\sin(x^j)$ and
+$\sin(x\sin(x^j))$ for positive integers $j$, with $f(0)=0$.
+All five problems below are undecidable. Each is complete for the
+indicated class under computable many-one reductions.
+
+| Question | What is guaranteed | Class | Lean theorem |
+|---|---|---|---|
+| Does $E(K,1)$ hold? | Rate one is attainable with some prefactor | Π⁰₁ | [`verify_complete`](Rates/ClassifyRate.lean#L133) |
+| Does GES hold? | Global asymptotic stability | Σ⁰₂ | [`ges_complete`](Rates/ClassifyRate.lean#L54) |
+| Does ISS hold? | $E(K,1)$ | Π⁰₃ | [`iss_complete`](Rates/ClassifyForcing.lean#L115) |
+| Does a linear ISS gain exist? | $E(K,1)$ and an ISS estimate with gain $2s+4s^2$ | Σ⁰₂ | [`linear_complete`](Rates/ClassifyForcing.lean#L122) |
+| Does a computable ISS gain exist? | $E(K,1)$ and ISS | Σ⁰₃ | [`computable_gain_complete`](Rates/ClassifyGains.lean#L9) |
+
+The first row fixes a rational $K\ge 1$. The last three fix any rational
+$K>1$. For each row, a single formula with one integer parameter suffices
+for the hardness proof.
 
 [Degree.lean](Rates/Degree.lean) proves that every computably enumerable
 Turing degree occurs as the least oracle degree needed to compute a gain.
@@ -29,6 +42,10 @@ Turing degree occurs as the least oracle degree needed to compute a gain.
 find exponential constants uniformly on the GES promise.
 
 ## Verification
+
+The [audit](verification.txt) checked 2,883 declarations across 119 local
+modules. All 86 named checks passed. OpenAI Codex assisted in developing
+and checking the formalization.
 
 Install [Elan](https://github.com/leanprover/elan) and use Python 3.
 From the repository root run
@@ -60,3 +77,15 @@ encoding, the reductions and the oracle algorithms. The formalization
 proves statements about algorithms, their termination on the promised
 domains, and their correctness. It supplies no general-purpose numerical
 stability solver.
+
+## Citation
+
+```bibtex
+@misc{Liu2026DecidingGESISS,
+  author = {Liu, Jun},
+  title = {Deciding global exponential stability and input-to-state stability on the real line},
+  year = {2026},
+  howpublished = {Hexagon 2612.07905v1},
+  url = {https://hexagonmath.org/abs/2612.07905}
+}
+```
