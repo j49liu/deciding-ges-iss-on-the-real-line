@@ -2,7 +2,6 @@
 
 Lean 4 formalization of Jun Liu’s paper
 [Hexagon 2612.07905v1](https://hexagonmath.org/abs/2612.07905) (December 2026).
-The public record may be unavailable during review.
 
 The [theorem guide](THEOREMS.md) maps the paper’s results to Lean statements
 and explains where the proofs differ. The paper cites
